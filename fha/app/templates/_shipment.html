@@ -1,0 +1,39 @@
+{# Verified shipment evidence, computed by code from the company's records (s = engine result) #}
+<div class="card mb-3"><div class="card-header">
+ <div><div class="verified-label"><i class="ti ti-shield-check"></i> Verified from company records (code, not AI)</div>
+ <h3 class="card-title mt-1 mono">{{ s.job_no }} · {{ s.direction }} · B/L {{ s.bl_no }}</h3></div>
+ <span class="badge bg-blue-lt ms-auto">{{ s.status_text }}</span></div>
+ <div class="card-body">
+  <div class="row small mb-2"><div class="col">Vessel <b>{{ s.vessel }}</b></div><div class="col">{{ 'ETA' if s.direction=='IMPORT' else 'ETD' }} <b>{{ s.eta_etd }}</b></div>
+   <div class="col">Goods <b>{{ s.goods or '—' }}</b></div><div class="col">Containers <b>{{ s.containers|length }}</b></div></div>
+  {% if blind %}<div class="alert alert-secondary mb-2"><b>Blind labelling mode:</b> the engine's conclusion is hidden. Decide the cause yourself from the evidence below.</div>
+  {% elif s.primary_cause %}
+  <div class="alert alert-{{ 'success' if s.confidence=='high' else 'warning' }} mb-2">
+   <div class="d-flex"><div><b>Most likely cause:</b> {{ s.primary_cause.label }}<br>
+    <span class="small">Responsible (POL-01 §3): <b>{{ s.primary_cause.party }}</b> · Procedure {{ s.primary_cause.procedure }}</span></div>
+    <span class="ms-auto badge text-white bg-{{ 'green' if s.confidence=='high' else 'orange' }}">confidence {{ s.confidence }}</span></div></div>
+  {% else %}<div class="alert alert-danger mb-2"><b>Not enough evidence</b> to state a cause. Nothing will be invented.</div>{% endif %}
+  {% if not blind %}{% for c in s.conflicts %}<div class="alert alert-warning py-2 mb-2"><i class="ti ti-alert-triangle"></i> {{ c }}</div>{% endfor %}
+  {% for m in s.missing_evidence %}<div class="text-muted small"><i class="ti ti-help-circle"></i> {{ m }}</div>{% endfor %}
+  {% if s.other_causes %}<div class="small mt-2">Other signals: {% for o in s.other_causes %}<span class="badge bg-secondary-lt me-1">{{ o.label }} ({{ o.score }})</span>{% endfor %}</div>{% endif %}{% endif %}
+ </div>
+ <div class="card-body border-top"><h4 class="mb-2">Evidence</h4>
+  <div class="table-responsive"><table class="table table-sm small mb-0"><thead><tr><th>Source</th><th>Date</th><th>Says</th><th>{{ '' if blind else 'Supports' }}</th></tr></thead><tbody>
+  {% for e in s.evidence %}<tr {% if not blind and s.primary_cause and e.id in s.primary_cause.evidence %}class="table-success"{% endif %}>
+   <td class="mono">{{ e.id }}</td><td class="text-nowrap">{{ e.date or '—' }}</td><td>{{ e.text[:180] }}</td><td>{{ '' if blind else e.causes|join(', ') }}</td></tr>
+  {% else %}<tr><td colspan="4" class="text-muted">No evidence linked.</td></tr>{% endfor %}</tbody></table></div></div>
+ <div class="card-body border-top"><h4 class="mb-2">Timeline</h4><div class="tl small">
+  {% for t in s.timeline %}<div class="item {% if t.causes %}cause{% endif %}"><b>{{ t.date or 'undated' }}</b> · {{ t.event[:120] }} <span class="text-muted mono">[{{ t.evidence }}]</span></div>{% endfor %}</div></div>
+ <div class="card-body border-top"><h4 class="mb-2">Document cross-check (B/L · invoice · packing list · declaration)</h4>
+  {% if s.mismatches %}{% for m in s.mismatches %}<div class="alert alert-danger py-2 mb-1"><b>Mismatch: {{ m.field }}</b> — {% for k, v in m['values'].items() %}{{ k }}: <b>{{ v }}</b>{% if not loop.last %} · {% endif %}{% endfor %} <span class="mono small">{{ m.evidence|join(', ') }}</span></div>{% endfor %}
+  {% else %}<div class="text-success small"><i class="ti ti-check"></i> No real mismatch (checked: {{ s.mismatch_fields_checked|join(', ') or 'nothing comparable' }}). Spelling/format differences are ignored.</div>{% endif %}</div>
+ <div class="card-body border-top"><h4 class="mb-2">Demurrage &amp; detention (calculated in code · TAR-01 v3 · POL-01 §2)</h4>
+  <table class="table table-sm small"><thead><tr><th>Container</th><th>Size</th><th>Period</th><th>Days used</th><th>Free</th><th>Free time ends</th><th>Chargeable</th><th class="text-end">MYR</th></tr></thead><tbody>
+  {% for c in s.dd.containers %}<tr><td class="mono">{{ c.cntr_no }}</td><td>{{ c.size }}'</td><td>{{ c.start }} → {{ c.end }}{% if c.accruing %} <span class="badge bg-orange-lt">accruing</span>{% endif %}</td>
+   <td>{{ c.days_used }}</td><td>{{ c.free_days }}</td><td>{{ c.free_time_expiry }}</td><td><b>{{ c.chargeable_days }}</b></td><td class="text-end">{{ '%.2f'|format(c.amount) }}</td></tr>{% endfor %}
+  <tr class="fw-bold"><td colspan="7">Total computed</td><td class="text-end">{{ '%.2f'|format(s.dd.total_amount) }}</td></tr>
+  <tr><td colspan="7" class="text-muted">On legacy invoice (DEM/DET lines)</td><td class="text-end">{{ '%.2f'|format(s.dd.legacy_charged) }}</td></tr></tbody></table>
+  {% if s.dd.split_by_cause %}<div class="small fw-bold mb-1">Split by cause and party</div><table class="table table-sm small"><tbody>
+  {% for x in ([] if blind else s.dd.split_by_cause) %}<tr><td>{{ x.label }}</td><td>{{ x.party }}</td><td>{{ x.days_caused }} day(s)</td><td class="text-end">MYR {{ '%.2f'|format(x.amount) }}</td></tr>{% endfor %}</tbody></table>
+  <div class="text-muted small">{{ s.dd.rule }}</div>{% endif %}
+ </div></div>

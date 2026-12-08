@@ -1,0 +1,62 @@
+{% extends "base.html" %}{% block title %}Ticket #{{ t.id }}{% endblock %}
+{% block body %}
+<div class="page-header"><div class="container-xl"><div class="row align-items-center">
+ <div class="col"><div class="page-pretitle"><a href="/tickets">Tickets</a></div><h2 class="page-title">Ticket #{{ t.id }} {% include "_status.html" %}
+  {% if overdue %}<span class="badge bg-red ms-2">waiting &gt; reminder time</span>{% endif %}</h2></div>
+ <div class="col-auto small text-muted">Received {{ (t.received_at or '')[:16].replace('T',' ') }} UTC · assigned to <b>{{ t.assigned_to or 'nobody' }}</b>
+  {% if not t.assigned_to and 'tickets.decide' in perms %}<form method="post" action="/tickets/{{t.id}}/claim" class="d-inline"><input type="hidden" name="csrf" value="{{csrf}}"><button class="btn btn-sm btn-outline-primary ms-2">Claim</button></form>{% endif %}
+ </div></div></div></div>
+<div class="page-body"><div class="container-xl"><div class="row row-cards">
+ <div class="col-lg-6">
+  <div class="card mb-3"><div class="card-header"><h3 class="card-title"><i class="ti ti-brand-telegram me-1"></i>Customer message</h3>
+   <span class="ms-auto">{% if t.linked %}<span class="badge bg-green-lt">linked to [PARTY_{{ t.party_id }}]</span>{% else %}<span class="badge bg-red-lt">unlinked sender</span>{% endif %}</span></div>
+   <div class="card-body"><div class="text-muted small mb-1">Masked view (what the AI saw) · language: {{ t.language }} · intent: {{ t.intent }}</div>
+    <div class="p-2 bg-light rounded">{{ t.message_masked or 'processing…' }}</div>
+    {% if 'pii.reveal' in perms %}<div id="reveal" class="mt-2"><form hx-post="/tickets/{{t.id}}/reveal" hx-target="#reveal" hx-swap="innerHTML"
+      hx-confirm="Show the original message with personal data? This access is logged."><input type="hidden" name="csrf" value="{{csrf}}">
+      <button class="btn btn-sm btn-outline-secondary"><i class="ti ti-eye me-1"></i>Show original (logged)</button></form></div>{% endif %}
+   </div></div>
+
+  {% if t.status in ('Pending review','Manual reply needed') and 'tickets.decide' in perms %}
+  <div class="card mb-3 {% if t.draft_ai %}ai-box{% endif %}"><div class="card-body">
+   {% if t.draft_ai %}<div class="ai-label mb-1"><i class="ti ti-sparkles"></i> AI-generated draft — not sent, needs your approval</div>
+   {% else %}<div class="alert alert-orange mb-2"><b>Manual reply needed:</b> {{ t.manual_reason }}</div>{% endif %}
+   {% if meta.staff_note %}<div class="small text-muted mb-2"><i class="ti ti-info-circle"></i> {{ meta.staff_note }}</div>{% endif %}
+   <form method="post" action="/tickets/{{t.id}}/approve" onsubmit="return confirm('Send this reply to the customer on Telegram?')">
+    <input type="hidden" name="csrf" value="{{csrf}}">
+    <textarea class="form-control mb-2" name="final_text" rows="7" {% if not t.linked %}disabled{% endif %} placeholder="Write the reply…">{{ t.draft_ai or '' }}</textarea>
+    {% if t.linked %}<button class="btn btn-success"><i class="ti ti-send me-1"></i>Approve &amp; send</button>
+    {% else %}<div class="text-danger small">Replies to an unlinked chat are blocked until an admin verifies and links it.</div>{% endif %}
+   </form>
+   <form method="post" action="/tickets/{{t.id}}/reject" class="mt-2 d-flex gap-2" onsubmit="return confirm('Reject this draft?')">
+    <input type="hidden" name="csrf" value="{{csrf}}"><input class="form-control form-control-sm" name="reason" placeholder="Reason for rejecting (optional)">
+    <button class="btn btn-sm btn-outline-danger text-nowrap"><i class="ti ti-x me-1"></i>Reject</button></form>
+   {% if meta.ai %}<div class="small text-muted mt-2 mono">AI run {{ meta.ai.run_id or '' }} · prompt {{ meta.ai.prompt or meta.ai.fallback or meta.ai.error or '' }} · tokens {{ meta.ai.tokens_in or 0 }}/{{ meta.ai.tokens_out or 0 }}{% if meta.ai.validation_errors %} · validation: {{ meta.ai.validation_errors }}{% endif %}</div>{% endif %}
+  </div></div>
+  {% elif t.final_text %}
+  <div class="card mb-3"><div class="card-body"><div class="verified-label mb-1">Approved reply ({{ 'edited' if t.edited else 'unchanged' }}) by {{ t.decided_by }} at {{ (t.decided_at or '')[:16] }}</div>
+   <div class="p-2 bg-light rounded">{{ t.final_text }}</div>
+   {% if outbox %}<div class="small mt-2">Delivery: <b>{{ outbox.status }}</b>{% if outbox.last_error %} · {{ outbox.last_error }}{% endif %}</div>{% endif %}</div></div>
+  {% endif %}
+  {% if t.status in ('Rejected','Sent','Manual reply needed') and 'tickets.decide' in perms %}
+  <form method="post" action="/tickets/{{t.id}}/status" class="mb-3"><input type="hidden" name="csrf" value="{{csrf}}">
+   {% if t.status=='Rejected' %}<input type="hidden" name="status" value="Manual reply needed"><button class="btn btn-sm btn-outline-primary">Write a manual reply instead</button>
+   {% else %}<input type="hidden" name="status" value="Closed"><button class="btn btn-sm btn-outline-secondary">Close ticket</button>{% endif %}</form>{% endif %}
+
+  {% if meta.citations %}<div class="card mb-3"><div class="card-header"><h3 class="card-title"><i class="ti ti-book me-1"></i>Procedures used (current versions)</h3></div>
+   <div class="list-group list-group-flush">{% for c in meta.citations %}<a class="list-group-item list-group-item-action small" target="_blank" href="{{ c.url }}">
+    <i class="ti ti-external-link"></i> {{ c.label }} {% if c.chunk_id in (meta.cited_procedures or []) %}<span class="badge bg-teal-lt">cited in draft</span>{% endif %}</a>{% endfor %}</div></div>{% endif %}
+  {% if meta.cases %}<div class="card mb-3"><div class="card-header"><h3 class="card-title"><i class="ti ti-history me-1"></i>Similar closed cases — history only, not rules</h3></div>
+   <div class="list-group list-group-flush">{% for c in meta.cases %}<a class="list-group-item list-group-item-action small" target="_blank" href="{{ c.url }}">{{ c.label }}
+    {% for f in c.flags %}<span class="badge bg-red-lt ms-1">{{ f|replace('_',' ')|lower }} — do not copy</span>{% endfor %}</a>{% endfor %}</div></div>{% endif %}
+
+  {% if 'tickets.reassign' in perms %}<div class="card mb-3"><div class="card-body"><form method="post" action="/tickets/{{t.id}}/reassign" class="d-flex gap-2">
+   <input type="hidden" name="csrf" value="{{csrf}}"><select class="form-select form-select-sm" name="to">{% for o in ops %}<option value="{{o.username}}" {% if o.username==t.assigned_to %}selected{% endif %}>{{ o.full_name or o.username }}</option>{% endfor %}</select>
+   <button class="btn btn-sm btn-outline-primary text-nowrap">Reassign</button></form></div></div>{% endif %}
+
+  <div class="card"><div class="card-header"><h3 class="card-title">History (audit)</h3></div><div class="card-body small">
+   {% for e in events %}<div><span class="text-muted">{{ e.at[:16].replace('T',' ') }}</span> · <b>{{ e.actor }}</b> · {{ e.action }} <span class="text-muted">{{ (e.detail or '')[:160] }}</span></div>{% endfor %}</div></div>
+ </div>
+ <div class="col-lg-6">{% if s %}{% include "_shipment.html" %}{% else %}<div class="card"><div class="card-body text-muted">No shipment identified for this ticket.</div></div>{% endif %}</div>
+</div></div></div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block title %}Telegram links{% endblock %}
+{% block body %}
+<div class="page-header"><div class="container-xl"><h2 class="page-title">Telegram chat links</h2>
+ <div class="text-muted">Only a linked chat can receive shipment details, and only for its own customer's shipments.</div></div></div>
+<div class="page-body"><div class="container-xl"><div class="row row-cards">
+ <div class="col-lg-7"><div class="card"><table class="table table-sm card-table"><thead><tr><th>Chat id</th><th>Customer</th><th>Verified how</th><th>By / when</th><th></th></tr></thead><tbody>
+  {% for l in links %}<tr class="{% if not l.active %}text-muted{% endif %}"><td class="mono">{{ l.chat_id }}</td><td>{{ l.party_id }}</td><td class="small">{{ l.verified_how }}</td><td class="small">{{ l.linked_by }} · {{ l.linked_at[:10] }}</td>
+  <td>{% if l.active %}<form method="post" action="/admin/links/{{l.chat_id}}/deactivate" onsubmit="return confirm('Unlink this chat?')"><input type="hidden" name="csrf" value="{{csrf}}"><button class="btn btn-sm btn-outline-danger">Unlink</button></form>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="5" class="text-muted p-3">No links yet. Import the company register or add one.</td></tr>{% endfor %}</tbody></table></div>
+  {% if unlinked %}<div class="card mt-3"><div class="card-header"><h3 class="card-title">Recent messages from unlinked chats</h3></div><div class="card-body small">
+   {% for u in unlinked %}<div class="mono">{{ u.chat_id }} · {{ u.n }} message(s) · last {{ u.last[:16] }}</div>{% endfor %}</div></div>{% endif %}</div>
+ <div class="col-lg-5"><div class="card mb-3"><div class="card-header"><h3 class="card-title">Link a chat</h3></div><div class="card-body">
+  <form method="post" action="/admin/links" onsubmit="return confirm('Link this chat to the selected customer?')"><input type="hidden" name="csrf" value="{{csrf}}">
+   <input class="form-control mb-2" name="chat_id" placeholder="Telegram chat id" required>
+   <select class="form-select mb-2" name="party_id">{% for p in parties %}<option value="{{p.party_id}}">{{ p.party_id }} — {{ p.name }}</option>{% endfor %}</select>
+   <input class="form-control mb-2" name="verified_how" placeholder="How verified (e.g. call-back to phone on file)" required>
+   <button class="btn btn-primary w-100">Link</button></form></div></div>
+  <div class="card"><div class="card-body"><form method="post" action="/admin/links/import" onsubmit="return confirm('Import links from the company contact register?')"><input type="hidden" name="csrf" value="{{csrf}}">
+   <button class="btn btn-outline-primary w-100"><i class="ti ti-file-import me-1"></i>Import company contact register</button></form></div></div></div>
+</div></div></div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Audit{% endblock %}
+{% block body %}
+<div class="page-header"><div class="container-xl"><h2 class="page-title">Audit log</h2></div></div>
+<div class="page-body"><div class="container-xl">
+ {% if decisions %}<div class="card mb-3"><div class="card-header"><h3 class="card-title">Who approved what</h3></div><table class="table table-sm card-table"><thead><tr><th>Ticket</th><th>Job</th><th>Status</th><th>Decided by</th><th>When</th><th>Edited</th></tr></thead><tbody>
+ {% for d in decisions %}<tr><td><a href="/tickets/{{d.id}}">#{{ d.id }}</a></td><td class="mono">{{ d.job_no or '—' }}</td><td>{{ d.status }}</td><td>{{ d.decided_by }}</td><td class="small">{{ d.decided_at[:16] }}</td><td>{{ 'yes' if d.edited else 'no' }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+ <div class="card"><table class="table table-sm card-table small"><thead><tr><th>When (UTC)</th><th>Who</th><th>Action</th><th>Target</th><th>Detail</th></tr></thead><tbody>
+ {% for r in rows %}<tr class="{% if r.action in ('DENIED','LOGIN_FAILED') %}table-danger{% elif r.action.startswith('REVEAL') %}table-warning{% endif %}"><td>{{ r.at[:19] }}</td><td>{{ r.actor }}</td><td>{{ r.action }}</td><td>{{ r.target }}</td><td>{{ (r.detail or '')[:80] }}</td></tr>{% endfor %}</tbody></table></div>
+</div></div>
+{% endblock %}

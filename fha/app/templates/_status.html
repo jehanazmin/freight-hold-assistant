@@ -1,0 +1,1 @@
+{% set colors = {'New':'secondary','Processing':'secondary','Pending review':'purple','Manual reply needed':'orange','Approved':'blue','Sent':'green','Rejected':'red','Closed':'dark'} %}<span class="badge bg-{{ colors.get(t.status,'secondary') }}-lt">{{ t.status }}</span>

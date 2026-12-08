@@ -1,0 +1,6 @@
+<div class="mb-3"><div class="d-flex justify-content-end"><div class="bg-primary text-white rounded p-2 px-3" style="max-width:75%">{{ q }}</div></div></div>
+<div class="mb-4"><div class="ai-box p-3" style="max-width:85%"><div class="ai-label mb-1"><i class="ti ti-sparkles"></i> {% if r.degraded %}Search results (AI unavailable){% elif r.citations or not r.answered %}AI answer from cited sources{% else %}From the ticket database{% endif %}</div>
+ <div style="white-space:pre-wrap">{{ r.answer }}</div>
+ {% if r.citations %}<div class="mt-2 small">{% for c in r.citations %}<a class="badge bg-teal-lt me-1 mb-1" target="_blank" href="{{ c.url }}"><i class="ti ti-external-link"></i> {{ c.label }}</a>{% endfor %}</div>{% endif %}
+ {% if r.cases_flags %}{% for k,f in r.cases_flags.items() %}{% if f %}<div class="small text-danger">{{ k }}: {{ f|join(', ')|lower }} — history only, do not copy</div>{% endif %}{% endfor %}{% endif %}
+</div></div>

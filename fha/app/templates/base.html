@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Freight Hold Assistant{% endblock %} · Selat Bestari</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0/dist/css/tabler.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<script src="https://cdn.jsdelivr.net/npm/htmx.org@1.9.12/dist/htmx.min.js"></script>
+<style>
+ :root{--tblr-primary:#0f766e;--tblr-primary-rgb:15,118,110;--navy:#0b2545;--teal:#0f766e}
+ body{background:#f4f6fa;font-feature-settings:"cv03","cv04"}
+ .navbar-vertical{background:var(--navy)!important}
+ .navbar-vertical .nav-link{color:#c9d6ea!important;border-radius:8px;margin:2px 8px}
+ .navbar-vertical .nav-link.active,.navbar-vertical .nav-link:hover{background:rgba(255,255,255,.08);color:#fff!important}
+ .brand{color:#fff;font-weight:700;letter-spacing:.2px}.brand span{color:#5eead4}
+ .card{border-radius:12px;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+ .ai-box{border:1px dashed #7c3aed;background:#faf5ff;border-radius:12px}
+ .ai-label{color:#6d28d9;font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+ .verified-label{color:#0f766e;font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+ .tl{border-left:2px solid #e5e7eb;margin-left:.4rem;padding-left:1rem}.tl .item{position:relative;margin-bottom:.55rem}
+ .tl .item:before{content:"";position:absolute;left:-1.42rem;top:.35rem;width:.6rem;height:.6rem;border-radius:50%;background:#94a3b8}
+ .tl .item.cause:before{background:#dc2626}.mono{font-family:ui-monospace,Menlo,monospace;font-size:.82rem}
+ .skeleton{background:linear-gradient(90deg,#eef1f5 25%,#e3e7ee 37%,#eef1f5 63%);background-size:400% 100%;animation:sk 1.4s ease infinite;border-radius:6px;height:1rem}
+ @keyframes sk{0%{background-position:100% 50%}100%{background-position:0 50%}}
+ .htmx-indicator{display:none}.htmx-request .htmx-indicator{display:block}.htmx-request.htmx-indicator{display:block}
+</style>
+</head>
+<body>
+<div class="page">
+{% if user %}
+<aside class="navbar navbar-vertical navbar-expand-lg" data-bs-theme="dark">
+ <div class="container-fluid">
+  <h1 class="navbar-brand brand mt-2"><i class="ti ti-ship me-1"></i>Freight<span>Hold</span></h1>
+  <div class="navbar-collapse"><ul class="navbar-nav pt-lg-3">
+   {% if 'tickets.view_own' in perms %}
+   <li class="nav-item"><a class="nav-link {% if request.url.path=='/' %}active{% endif %}" href="/"><i class="ti ti-layout-dashboard me-2"></i>Dashboard</a></li>
+   <li class="nav-item"><a class="nav-link {% if request.url.path.startswith('/tickets') %}active{% endif %}" href="/tickets"><i class="ti ti-inbox me-2"></i>Tickets
+     <span class="badge bg-teal text-white ms-auto" hx-get="/api/badge" hx-trigger="every 30s" hx-swap="none"
+       id="badge" hx-on::after-request="this.innerText=JSON.parse(event.detail.xhr.responseText).pending">{{ badge or 0 }}</span></a></li>
+   <li class="nav-item"><a class="nav-link {% if request.url.path.startswith('/shipments') %}active{% endif %}" href="/shipments"><i class="ti ti-container me-2"></i>Shipment lookup</a></li>
+   <li class="nav-item"><a class="nav-link {% if request.url.path.startswith('/chat') %}active{% endif %}" href="/chat"><i class="ti ti-message-chatbot me-2"></i>Staff assistant</a></li>
+   {% endif %}
+   {% if 'users.manage' in perms %}
+   <li class="nav-item"><a class="nav-link {% if request.url.path=='/admin/users' %}active{% endif %}" href="/admin/users"><i class="ti ti-users me-2"></i>Users & roles</a></li>
+   <li class="nav-item"><a class="nav-link {% if request.url.path=='/admin/links' %}active{% endif %}" href="/admin/links"><i class="ti ti-brand-telegram me-2"></i>Telegram links</a></li>
+   <li class="nav-item"><a class="nav-link {% if request.url.path=='/admin/procedures' %}active{% endif %}" href="/admin/procedures"><i class="ti ti-file-text me-2"></i>Procedures</a></li>
+   {% endif %}
+   {% if 'audit.view' in perms %}
+   <li class="nav-item"><a class="nav-link {% if request.url.path=='/audit' %}active{% endif %}" href="/audit"><i class="ti ti-shield-check me-2"></i>Audit log</a></li>
+   {% endif %}
+  </ul>
+  <div class="mt-auto p-3 text-white-50 small">
+   <div class="text-white">{{ user.full_name or user.username }}</div>
+   <div class="mb-2"><span class="badge bg-azure-lt">{{ user.role }}</span></div>
+   <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="btn btn-sm btn-outline-light w-100"><i class="ti ti-logout me-1"></i>Sign out</button></form>
+  </div></div>
+ </div>
+</aside>
+{% endif %}
+<div class="page-wrapper">
+ {% if flash %}<div class="container-xl mt-3"><div class="alert alert-{{ flash.kind }} alert-dismissible mb-0" role="alert">{{ flash.msg }}<a class="btn-close" data-bs-dismiss="alert"></a></div></div>{% endif %}
+ {% block body %}{% endblock %}
+ <footer class="footer footer-transparent d-print-none"><div class="container-xl text-muted small">
+  Fictional training system · AI drafts are proposals; a person approves every customer reply · personal data is masked before any model call.</div></footer>
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0/dist/js/tabler.min.js"></script>
+</body></html>

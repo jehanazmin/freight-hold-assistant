@@ -1,0 +1,33 @@
+digraph G {
+  rankdir=LR; fontname="Helvetica"; node [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#ffffff", color="#334155"]; edge [fontname="Helvetica", fontsize=9, color="#475569"];
+  labelloc=t; label=<<b>Freight Hold Assistant — architecture and data flow</b><br/><font point-size="10">green = new components built in this project · red dashed = privacy boundary (personal data never crosses it)</font>>;
+
+  subgraph cluster_src { label="Existing sources (exports only, no DB access)"; style="rounded,filled"; fillcolor="#f1f5f9"; color="#94a3b8";
+    leg [label="Legacy reports\nJOB / CONTAINER / CHARGES\nSE16 tables, REF files"]; xls [label="Ops_Tracker.xlsx\n(free-text remarks)"];
+    eml [label="575 emails (.eml)"]; pdf [label="474 PDFs\ntext + scanned + bundles\n+ ID card copies"]; cf [label="company_files\nprocedures, closed cases,\ncontact register"]; }
+
+  subgraph cluster_local { label="Local machine (Malaysia) — all personal data stays here"; style="rounded,filled"; fillcolor="#ecfdf5"; color="#10b981";
+    ing [label="Ingest + clean + link\n(job / B/L / container)\nOCR: rotation, deskew, bundles", fillcolor="#bbf7d0"];
+    gw [label="PRIVACY GATEWAY\nregex + dictionary + heuristics\nfuzzy OCR names, note redaction\nID cards & unreadable scans withheld", fillcolor="#fde68a", penwidth=2];
+    vault [label="Encrypted token vault\n[PERSON_012] <-> real value\n(staff re-identification only)", shape=cylinder, fillcolor="#fee2e2"];
+    raw [label="raw.db (staff only)", shape=cylinder, fillcolor="#fee2e2"];
+    masked [label="masked.db\n(tokens, no names)", shape=cylinder, fillcolor="#bbf7d0"];
+    eng [label="Shipment engine (code)\ncause rules, timeline, evidence,\nD&D (TAR-01, POL-01), mismatches", fillcolor="#bbf7d0"];
+    rag [label="RAG index (local embeddings\n+ BM25), current procedures only,\nmasked closed cases", fillcolor="#bbf7d0"];
+    agent [label="Agent (code first)\nidentity -> injection -> refs ->\nevidence -> RAG -> draft -> validate", fillcolor="#bbf7d0"];
+    llmc [label="LLM client\nLEAK SCAN (blocks), JSON,\nretry, cache, rate limit, trace", fillcolor="#fde68a", penwidth=2];
+    app [label="Staff web app (FastAPI)\nlogin, roles (server-side), tickets,\napproval, evidence, chatbot, admin, audit", fillcolor="#bbf7d0"];
+    wk [label="Workers: Telegram poller,\nprocessor, sender (exactly once),\nreminder (once, survives restart)", fillcolor="#bbf7d0"];
+    appdb [label="app.db (tickets, audit,\nencrypted messages/outbox)", shape=cylinder, fillcolor="#bbf7d0"];
+  }
+  subgraph cluster_cloud { label="Overseas services"; style="rounded,filled"; fillcolor="#eff6ff"; color="#3b82f6";
+    llm [label="Cloud LLM\nreceives: masked facts, masked message,\nprocedure text — never names, IDs, images"]; tg [label="Telegram / simulator\n(approved replies only)"]; }
+  smtp [label="SMTP (local test)\nreminder: link only", fillcolor="#f8fafc"];
+  staff [label="Ops / Supervisor / Admin", shape=oval, fillcolor="#e0e7ff"]; cust [label="Customer", shape=oval, fillcolor="#e0e7ff"];
+
+  leg -> ing; xls -> ing; eml -> ing; pdf -> ing; cf -> rag;
+  ing -> gw; gw -> masked [label="masked"]; gw -> vault [label="tokens"]; ing -> raw;
+  masked -> eng; masked -> rag; eng -> agent; rag -> agent; agent -> llmc; llmc -> llm [label="masked only", color="#dc2626", style=dashed, penwidth=2];
+  llm -> llmc [label="JSON draft", style=dashed]; agent -> appdb; app -> appdb; staff -> app [label="approve / edit / reject"];
+  cust -> tg -> wk [label="message"]; wk -> agent; wk -> tg [label="after approval"]; wk -> smtp; app -> vault [label="reveal (logged)"];
+}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block title %}Tickets{% endblock %}
+{% block body %}
+<div class="page-header"><div class="container-xl"><h2 class="page-title">Tickets</h2></div></div>
+<div class="page-body"><div class="container-xl"><div class="card">
+ <div class="card-body border-bottom"><form class="row g-2" method="get">
+  <div class="col-md-5"><input class="form-control" name="q" value="{{ q }}" placeholder="Search job no., ticket #, message…"></div>
+  <div class="col-md-4"><select class="form-select" name="status"><option value="">All statuses</option>
+   {% for s in statuses %}<option {% if s==status %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+  <div class="col-md-3"><button class="btn btn-primary w-100"><i class="ti ti-filter me-1"></i>Filter</button></div></form></div>
+ {% if rows %}
+ <div class="table-responsive"><table class="table table-vcenter card-table table-hover">
+  <thead><tr><th>#</th><th>Received</th><th>Job</th><th>Intent</th><th>Status</th><th>Assigned</th><th>Message (masked)</th></tr></thead><tbody>
+  {% for t in rows %}<tr onclick="location='/tickets/{{t.id}}'" style="cursor:pointer">
+   <td><b>{{ t.id }}</b></td><td class="small text-muted">{{ (t.received_at or '')[:16].replace('T',' ') }}</td>
+   <td class="mono">{{ t.job_no or '—' }}</td><td><span class="badge bg-azure-lt">{{ t.intent or '…' }}</span></td>
+   <td>{% include "_status.html" %}{% if t.status=='Pending review' and t.drafted_at and t.drafted_at < cutoff %} <span class="badge bg-red">overdue</span>{% endif %}</td>
+   <td>{{ t.assigned_to or '—' }}</td><td class="text-muted small">{{ (t.message_masked or 'processing…')[:80] }}</td></tr>{% endfor %}
+ </tbody></table></div>
+ {% else %}<div class="empty py-5"><div class="empty-icon"><i class="ti ti-inbox-off"></i></div><p class="empty-title">No tickets</p><p class="empty-subtitle text-muted">Try another filter, or send a message from the Telegram simulator.</p></div>{% endif %}
+</div></div></div>
+{% endblock %}

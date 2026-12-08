@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}Sign in{% endblock %}
+{% block body %}
+<div class="page page-center" style="background:linear-gradient(135deg,#0b2545 0%,#13315c 55%,#0f766e 100%);min-height:100vh">
+ <div class="container container-tight py-4">
+  <div class="text-center mb-4 text-white"><h1 class="mb-0"><i class="ti ti-ship"></i> Freight<span style="color:#5eead4">Hold</span> Assistant</h1>
+   <div class="opacity-75">Selat Bestari Logistics · staff sign-in</div></div>
+  <div class="card card-md"><div class="card-body">
+   <h2 class="h3 text-center mb-4">Sign in to your account</h2>
+   <form method="post" action="/login" autocomplete="off">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="mb-3"><label class="form-label">Username</label><input name="username" class="form-control" required autofocus></div>
+    <div class="mb-3"><label class="form-label">Password</label><input name="password" type="password" class="form-control" required></div>
+    <button class="btn btn-primary w-100"><i class="ti ti-login me-1"></i>Sign in</button>
+   </form>
+  </div></div>
+  <div class="text-center text-white-50 small mt-3">Access is logged. Accounts are created by an administrator.</div>
+ </div></div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Staff assistant{% endblock %}
+{% block body %}
+<div class="page-header"><div class="container-xl"><h2 class="page-title"><i class="ti ti-message-chatbot me-1"></i>Staff assistant</h2>
+ <div class="text-muted">Ask about procedures, past cases or tickets. Read-only: it never approves or sends anything.</div></div></div>
+<div class="page-body"><div class="container-xl"><div class="card"><div class="card-body" id="thread" style="min-height:300px">
+ <div class="text-muted small mb-3">Try: "Who pays D&amp;D while an import permit is pending?" · "Can I promise a waiver?" · "Which drafts are overdue?" · "Status of ticket 3"</div>
+</div>
+<div class="card-footer"><form hx-post="/chat" hx-target="#thread" hx-swap="beforeend" hx-indicator="#typing" hx-on::after-request="this.reset()" class="d-flex gap-2">
+ <input type="hidden" name="csrf" value="{{csrf}}"><input class="form-control" name="question" placeholder="Ask a question…" required maxlength="800">
+ <button class="btn btn-primary"><i class="ti ti-send"></i></button></form>
+ <div id="typing" class="htmx-indicator mt-2"><div class="skeleton w-50"></div></div></div></div></div></div>
+{% endblock %}
