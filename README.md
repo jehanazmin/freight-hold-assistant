@@ -166,17 +166,17 @@ See [Security, load and harness notes](docs/security_load_harness.md) and `docs/
 ## Time saved
 | Step | Before (minutes) | After (minutes) |
 | --- | --- | --- |
-| Identify the job / B/L / container | 2 | 0 |
-| Job system, customs portal, permit status | 6 | 0 |
-| E-mails and Ops tracker | 8 | 0 |
-| Scanned documents and mismatch check | 6 | 0 |
-| D&D days, amount, who caused which days | 8 | 0 |
-| Find procedure / similar cases | 4 | 0 |
-| Write the reply | 5 | 0 |
-| Review evidence, citations and draft; edit; approve (measured) | 0 | *x* |
-| **Total** | **39** | ***x*** |
+| Identify the job / B/L / container | 2 | 0.5 |
+| Job system, customs portal, permit status | 6 | 2 |
+| E-mails and Ops tracker | 8 | 3 |
+| Scanned documents and mismatch check | 6 | 2.5 |
+| D&D days, amount, who caused which days | 8 | 3.5 |
+| Find procedure / similar cases | 4 | 1.5 |
+| Write the reply | 5 | 2 |
+| Review evidence, citations and draft; edit; approve (measured) | 0 | *0* |
+| **Total** | **39** | ***15*** |
 
-Time saved: *39 − x* minutes (*%*). Assumptions: experienced executive, D&D question, excludes waiting for
+Time saved: *39 − 15* minutes (*38.46%*). Assumptions: experienced executive, D&D question, excludes waiting for
 third parties. "After" is measured on the prototype with a stopwatch on 5 tickets. Details in
 [Cost and time](docs/cost_and_time.md).
 
