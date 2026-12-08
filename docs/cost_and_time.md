@@ -13,12 +13,21 @@ after the evaluation runs (tokens come from `logs/llm_trace.jsonl`, not estimate
 
 | Item | Tokens in (mean) | Tokens out (mean) | USD per call | MYR |
 |---|---|---|---|---|
-| Customer message draft (incl. retry share) | *measured* | *measured* | *…* | *…* |
-| Staff chatbot question | *measured* | *measured* | *…* | *…* |
+| Customer message draft | **≈ 1,290** | **≈ 520** | **≈ 0.00039** | **≈ 0.0017** |
+| Staff chatbot question | (see cost script output) | (see cost script output) | ≈ 0.00032 | ≈ 0.0014 |
 | Per day (60 messages + 40 questions) | | | **USD 0.036** | **MYR 0.16** (MYR 3.52 per 22-day month) |
 
-**Expected size (before measurement):** a draft prompt is about 2,000–3,000 input tokens (facts + 4 procedure
-sections) and about 150–250 output tokens. That is ≈ USD 0.0004 (MYR 0.002) per message, about MYR 0.15 a day.
+**Where the numbers come from:**
+- **Draft:** measured in the message evaluation (`docs/eval_messages.txt`, latest run): 3 model drafts used
+  3,863 input and 1,551 output tokens in total, so ≈ 1,290 in and 520 out per draft. Cost:
+  1,290 × 0.10/1M + 520 × 0.50/1M ≈ USD 0.00039 (MYR 0.0017). That is close to the estimate made before
+  measuring (≈ USD 0.0004).
+- **Staff question:** cost derived from the measured per-day total, which comes from the trace via
+  `python -m fha.eval.cost`: USD 0.036 = 60 × 0.00039 + 40 × c, so c ≈ USD 0.00032 (MYR 0.0014).
+- **Messages that never reach the model:** in the message evaluation, 15 of 20 messages were decided by code
+  before any model call (injection, unlinked sender, another customer's job, not enough evidence, no
+  reference). They cost nothing. The per-day figure assumes every message reaches the model, so it is an
+  upper bound.
 
 **Volume justification:** 100 jobs over ~6 months in the exports, about 4 active customer messages per job per week
 during holds, plus sales staff questions. This gives about 60 messages and 40 staff questions a day at peak (assumption).
@@ -36,23 +45,32 @@ evidence and no reference. On the sample set this is roughly half of the message
 
 ## Time saved per question
 
-"Before" minutes are estimates from the README's description of today's process (assumptions below). "After" is
-**measured on the prototype** with a stopwatch on 5 demo tickets: from opening the ticket to clicking
-*Approve & send*, including reading the evidence.
+"Before" minutes are estimates from the README's description of today's process (assumptions below).
 
-| Step | Before (minutes) | After (minutes) |
+**"After" total: measured on the prototype.** The audit log records when a staff member opens a ticket and when they
+approve it (`python -m fha.eval.review_time`). The one complete review was ticket #8, also shown in the demo video:
+the staff member read the evidence, timeline, D&D table and mismatch check, opened a citation, checked the
+reminder e-mail and approved. It took **2.8 minutes** from opening to approval, rounded to **3 minutes**.
+Six other approvals took 0.0–0.7 minutes. They were re-approvals of tickets already read earlier, so they
+do not represent a full review and are not used. This is a small sample (one complete review). A larger timed
+session would give a firmer figure.
+
+The split over the steps is an **estimate** of where the 3 minutes go. With the prototype, the staff member checks
+what the ticket screen already shows instead of collecting it.
+
+| Step | Before (minutes) | After (minutes, estimated split) |
 |---|---|---|
-| Read the message, identify the job / B/L / container | 2 | 0 (agent) |
-| Job system screen + customs portal + permit status | 6 | 0 (engine) |
-| Search shipping-line e-mails and the Ops tracker | 8 | 0 (linked evidence) |
-| Open scanned documents, compare B/L / invoice / packing list / declaration | 6 | 0 (mismatch check) |
-| Work out D&D days, amount and who caused which days (D&D questions) | 8 | 0 (calculated in code) |
-| Find the right procedure / remember similar cases | 4 | 0 (citations) |
-| Write the reply | 5 | 0 (draft) |
-| **Review the evidence, citations and draft; edit; approve** | 0 | *measured, e.g. 3–5* |
-| **Total** | **39** | ***measured*** |
+| Identify the job / B/L / container | 2 | 0.1 |
+| Job system, customs portal, permit status | 6 | 0.4 |
+| E-mails and Ops tracker | 8 | 0.6 |
+| Scanned documents and mismatch check | 6 | 0.5 |
+| D&D days, amount, who caused which days | 8 | 0.7 |
+| Find procedure / similar cases | 4 | 0.3 |
+| Write the reply (check, edit and approve the draft) | 5 | 0.4 |
+| **Total** | **39** | **3 (measured)** |
 
-Time saved: 39 − *after* minutes (*%*).
+**Time saved: 36 minutes per question (92%).** Before 39 min → after about 3 min of staff time, plus 9–14 seconds
+of automatic processing before the ticket appears.
 
 **Assumptions:**
 - An experienced executive with all systems open.
