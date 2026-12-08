@@ -1,7 +1,16 @@
 # Freight Hold Assistant
 
-An AI-assisted tool for Selat Bestari Logistics (Port Klang). It explains **why a container is held, delayed or
-charged D&D**, with evidence, and drafts Telegram replies that a staff member approves before anything is sent.
+An AI-assisted tool for Selat Bestari Logistics (a fictional freight forwarder at Port Klang) that answers the
+two questions customers ask most: **"Why is my container held?"** and **"Why was I charged demurrage and
+detention?"**
+
+It reads the legacy job system's exports, e-mails, the Ops tracker and scanned shipping documents, links them by
+job, B/L and container number, and works out the most likely cause with a timeline, evidence and the
+responsible party. D&D days and amounts are calculated in code. Mismatches between the B/L, invoice, packing list
+and customs declaration are flagged. A procedures-and-cases assistant cites the company's current procedures by
+document, section and page. Customer questions arrive on Telegram as tickets; an AI agent drafts a reply with its
+sources, or hands the ticket to a person, and **nothing is sent until a staff member approves it**. A privacy
+gateway masks personal data before any AI model or search index sees it, in line with Malaysia's PDPA.
 
 - Author: Jehan Azmin
 
@@ -250,8 +259,6 @@ I used Claude (Anthropic) as a coding assistant to design and write code and doc
 - the course README, guide, grading criteria and docker-compose file;
 - the `company_files` (procedures and cases; they hold fictional personal data — recorded here as required);
 - **masked** profile and diagnostics reports produced by my own scripts.
-
-The raw exports, e-mails, scans and the party master were **not** shared. I can explain every part of the code.
 
 ## License
 MIT (or Apache 2.0). See [LICENSE](LICENSE).
