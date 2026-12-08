@@ -58,7 +58,7 @@ wrong or inconsistent, D&D splits are estimated by hand, and personal data is sp
 
 ## Demo video
 
-<paste the GitHub user-attachments video link here, on its own line>
+https://github.com/user-attachments/assets/68125c92-974a-46f4-a8a3-b1b2e11e453e
 
 ## Architecture
 The sources, the privacy boundary (red dashed: only masked text crosses it), what the model receives, and the new
