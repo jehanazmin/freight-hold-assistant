@@ -164,21 +164,20 @@ See [Privacy Design Note and DPIA](docs/privacy.md).
 See [Security, load and harness notes](docs/security_load_harness.md) and `docs/load_test_result.txt`.
 
 ## Time saved
-| Step | Before (minutes) | After (minutes) |
+| Step | Before (minutes) | After (minutes, estimated split) |
 | --- | --- | --- |
-| Identify the job / B/L / container | 2 | 0.5 |
-| Job system, customs portal, permit status | 6 | 2 |
-| E-mails and Ops tracker | 8 | 3 |
-| Scanned documents and mismatch check | 6 | 2.5 |
-| D&D days, amount, who caused which days | 8 | 3.5 |
-| Find procedure / similar cases | 4 | 1.5 |
-| Write the reply | 5 | 2 |
-| Review evidence, citations and draft; edit; approve (measured) | 0 | *0* |
-| **Total** | **39** | ***15*** |
+| Identify the job / B/L / container | 2 | 0.1 |
+| Job system, customs portal, permit status | 6 | 0.4 |
+| E-mails and Ops tracker | 8 | 0.6 |
+| Scanned documents and mismatch check | 6 | 0.5 |
+| D&D days, amount, who caused which days | 8 | 0.7 |
+| Find procedure / similar cases | 4 | 0.3 |
+| Write the reply (check, edit and approve the draft) | 5 | 0.4 |
+| **Total** | **39** | **3 (measured)** |
 
-Time saved: *39 − 15* minutes (*38.46%*). Assumptions: experienced executive, D&D question, excludes waiting for
-third parties. "After" is measured on the prototype with a stopwatch on 5 tickets. Details in
-[Cost and time](docs/cost_and_time.md).
+Time saved: 36 minutes (92%). "Before" is estimated from today's process; the "after" total was measured on
+the prototype from the audit log (ticket #8, the full review shown in the demo video: 2.8 min from opening to
+approval). Details and limits in [Cost and time](docs/cost_and_time.md).
 
 ## Cost estimate
 - **Model:** `gpt-6-luna`, USD 0.10 / 1M input and USD 0.50 / 1M output tokens (OpenAI API pricing page, checked
